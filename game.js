@@ -83,18 +83,19 @@
         return { x, y, circles };
     }
 
-    function drawEpicycleCircles(ctx, circles, offsetX, offsetY) {
+    function drawEpicycleCircles(ctx, circles, offsetX, offsetY, opacity) {
+        const o = clamp(opacity != null ? opacity : 0.7, 0, 1);
         for (let i = 0; i < circles.length; i++) {
             const c = circles[i];
             const cx = c.cx + offsetX, cy = c.cy + offsetY;
             if (c.r < 0.5) continue;
-            ctx.strokeStyle = 'rgba(142, 51, 213, 0.3)';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = `rgba(142, 51, 213, ${(0.5 * o).toFixed(2)})`;
+            ctx.lineWidth = 1 + o;
             ctx.beginPath();
             ctx.arc(cx, cy, c.r, 0, 2 * Math.PI);
             ctx.stroke();
-            ctx.strokeStyle = 'rgba(33, 214, 198, 0.6)';
-            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = `rgba(33, 214, 198, ${(0.8 * o).toFixed(2)})`;
+            ctx.lineWidth = 1.5 + o * 0.5;
             ctx.beginPath();
             ctx.moveTo(cx, cy);
             ctx.lineTo(c.x + offsetX, c.y + offsetY);
@@ -294,7 +295,7 @@
         _initialized: false,
         canvas: null, ctx: null, w: 0, h: 0,
         numCircles: 5, speed: 1, trailLen: 600,
-        showWave: true, time: 0, trail: [],
+        showWave: true, circleOpacity: 0.7, time: 0, trail: [],
         animId: null,
 
         init() {
@@ -303,6 +304,7 @@
             bindSlider('epi-circles', 'epi-circles-val', v => { self.numCircles = v; self.trail = []; });
             bindSlider('epi-speed', 'epi-speed-val', v => { self.speed = v; });
             bindSlider('epi-trail', 'epi-trail-val', v => { self.trailLen = v; });
+            bindSlider('epi-opacity', 'epi-opacity-val', v => { self.circleOpacity = v; });
             document.getElementById('epi-showwave').addEventListener('change', function () {
                 self.showWave = this.checked;
             });
@@ -353,7 +355,7 @@
                 circles.push({ cx: prevX, cy: prevY, r: r, x: x, y: y });
             }
 
-            drawEpicycleCircles(ctx, circles, cx, cy);
+            drawEpicycleCircles(ctx, circles, cx, cy, this.circleOpacity);
 
             const tipX = x + cx, tipY = y + cy;
             ctx.fillStyle = '#21D6C6';
@@ -671,7 +673,7 @@
         canvas: null, ctx: null, w: 0, h: 0,
         isDrawing: false, drawMode: true,
         rawPoints: [], dft: null, numEpicycles: 80, speed: 1,
-        time: 0, trail: [], animId: null,
+        circleOpacity: 0.7, time: 0, trail: [], animId: null,
 
         init() {
             this.canvas = document.getElementById('canvas-3');
@@ -681,6 +683,7 @@
                 if (self.dft) self.recomputeDFT();
             });
             bindSlider('draw-speed', 'draw-speed-val', v => { self.speed = v; });
+            bindSlider('draw-opacity', 'draw-opacity-val', v => { self.circleOpacity = v; });
 
             document.getElementById('draw-toggle').addEventListener('click', () => {
                 if (self.drawMode) {
@@ -801,7 +804,7 @@
                 if (this.time > 1) this.time -= 1;
 
                 const result = evaluateEpicycles(this.dft, this.time, this.numEpicycles);
-                drawEpicycleCircles(ctx, result.circles, cx, cy);
+                drawEpicycleCircles(ctx, result.circles, cx, cy, this.circleOpacity);
 
                 ctx.fillStyle = '#21D6C6';
                 ctx.beginPath();
@@ -834,7 +837,7 @@
         _initialized: false,
         canvas: null, ctx: null, w: 0, h: 0,
         shapeName: 'star', numEpicycles: 100, speed: 1,
-        dft: null, time: 0, trail: [], animId: null,
+        circleOpacity: 0.7, dft: null, time: 0, trail: [], animId: null,
 
         init() {
             this.canvas = document.getElementById('canvas-4');
@@ -848,6 +851,7 @@
                 self.loadShape();
             });
             bindSlider('shape-speed', 'shape-speed-val', v => { self.speed = v; });
+            bindSlider('shape-opacity', 'shape-opacity-val', v => { self.circleOpacity = v; });
             document.getElementById('shape-reset').addEventListener('click', () => {
                 self.time = 0; self.trail = [];
             });
@@ -904,7 +908,7 @@
             const cx = w / 2, cy = h / 2;
 
             const result = evaluateEpicycles(this.dft, this.time, this.numEpicycles);
-            drawEpicycleCircles(ctx, result.circles, cx, cy);
+            drawEpicycleCircles(ctx, result.circles, cx, cy, this.circleOpacity);
 
             ctx.fillStyle = '#21D6C6';
             ctx.beginPath();
